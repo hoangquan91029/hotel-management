@@ -1,0 +1,325 @@
+generator client {
+  provider = "prisma-client"
+  output = "../src/generated/prisma"
+}
+datasource db {
+  provider = "postgresql"
+}
+model User {
+  id String @id @default(uuid())
+  email String @unique
+  name String
+  passwordHash String
+  active Boolean @default(true)
+  sessions Session[]
+  memberships HotelMembership[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+model Session {
+  id String @id
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @db.Timestamptz(3)
+  @@index([expiresAt])
+}
+model RateLimit {
+  id String @id
+  count Int @default(1)
+  expiresAt DateTime @db.Timestamptz(3)
+}
+model Hotel {
+  id String @id @default(uuid())
+  name String
+  address String @default("")
+  phone String @default("")
+  logo String @default("")
+  primaryColor String @default("#91425D")
+  currency String @default("VND")
+  timezone String @default("Asia/Ho_Chi_Minh")
+  allowDebt Boolean @default(false)
+  cleaningRequired Boolean @default(true)
+  invoiceSequence Int @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  memberships HotelMembership[]
+  floors Floor[]
+  categories RoomCategory[]
+  plans PricingPlan[]
+  policies RentalPolicy[]
+  facilities Facility[]
+  customers Customer[]
+}
+model HotelMembership {
+  id String @id @default(uuid())
+  hotelId String
+  userId String
+  role String @default("RECEPTIONIST")
+  permissions String[] @default([])
+  active Boolean @default(true)
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  @@unique([hotelId, userId])
+}
+model Floor {
+  id String @id @default(uuid())
+  hotelId String
+  name String
+  sortOrder Int @default(0)
+  active Boolean @default(true)
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  rooms Room[]
+  @@unique([id, hotelId])
+  @@unique([hotelId, name])
+}
+model RoomCategory {
+  id String @id @default(uuid())
+  hotelId String
+  name String
+  active Boolean @default(true)
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  rooms Room[]
+  plans RoomCategoryPricingPlan[]
+  @@unique([id, hotelId])
+  @@unique([hotelId, name])
+}
+model Room {
+  id String @id @default(uuid())
+  hotelId String
+  floorId String
+  categoryId String
+  name String
+  capacity Int @default(2)
+  notes String @default("")
+  active Boolean @default(true)
+  operationalStatus String @default("READY")
+  customPrices Json?
+  floor Floor @relation(fields: [floorId, hotelId], references: [id, hotelId], onDelete: Restrict)
+  category RoomCategory @relation(fields: [categoryId, hotelId], references: [id, hotelId], onDelete: Restrict)
+  facilities RoomFacility[]
+  stays Stay[]
+  availability RoomAvailability[]
+  movesFrom RoomMove[] @relation("MoveFrom")
+  movesTo RoomMove[] @relation("MoveTo")
+  @@unique([id, hotelId])
+  @@unique([hotelId, name])
+  @@index([hotelId, active, operationalStatus])
+}
+model Facility {
+  id String @id @default(uuid())
+  hotelId String
+  name String
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  rooms RoomFacility[]
+  @@unique([id, hotelId])
+  @@unique([hotelId, name])
+}
+model RoomFacility {
+  hotelId String
+  roomId String
+  facilityId String
+  room Room @relation(fields: [roomId, hotelId], references: [id, hotelId], onDelete: Restrict)
+  facility Facility @relation(fields: [facilityId, hotelId], references: [id, hotelId], onDelete: Restrict)
+  @@id([roomId, facilityId])
+}
+model PricingPlan {
+  id String @id @default(uuid())
+  hotelId String
+  name String
+  hourlyEnabled Boolean @default(true)
+  dailyEnabled Boolean @default(true)
+  overnightEnabled Boolean @default(true)
+  firstHour Int
+  subsequentHour Int
+  daily Int
+  overnight Int
+  active Boolean @default(true)
+  version Int @default(1)
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  categories RoomCategoryPricingPlan[]
+  @@unique([id, hotelId])
+  @@unique([hotelId, name])
+}
+model RoomCategoryPricingPlan {
+  hotelId String
+  categoryId String
+  planId String
+  category RoomCategory @relation(fields: [categoryId, hotelId], references: [id, hotelId], onDelete: Restrict)
+  plan PricingPlan @relation(fields: [planId, hotelId], references: [id, hotelId], onDelete: Restrict)
+  @@id([categoryId, planId])
+}
+model RentalPolicy {
+  id String @id @default(uuid())
+  hotelId String
+  version Int @default(1)
+  hourlyGrace Int @default(10)
+  overtimeGrace Int @default(30)
+  overtimePrice Int @default(20000)
+  overnightCheckoutHour Int @default(12)
+  conversionAfterHours Int?
+  conversionRentalType String?
+  conversionPlanId String?
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  @@unique([hotelId, version])
+}
+model Customer {
+  id String @id @default(uuid())
+  hotelId String
+  name String
+  deletedAt DateTime? @db.Timestamptz(3)
+  identityEncrypted String
+  identityHash String
+  phoneEncrypted String?
+  phoneHash String?
+  birthDate String?
+  notes String @default("")
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  lastVisit DateTime? @db.Timestamptz(3)
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  guests StayGuest[]
+  @@unique([id, hotelId])
+  @@unique([hotelId, identityHash])
+  @@index([hotelId, phoneHash])
+  @@index([hotelId, name])
+}
+model Stay {
+  id String @id @default(uuid())
+  hotelId String
+  roomId String
+  rentalType String
+  status String @default("ACTIVE")
+  checkIn DateTime @db.Timestamptz(3)
+  checkOut DateTime? @db.Timestamptz(3)
+  deadline DateTime? @db.Timestamptz(3)
+  plannedCheckout DateTime? @db.Timestamptz(3)
+  createdBy String
+  room Room @relation(fields: [roomId, hotelId], references: [id, hotelId], onDelete: Restrict)
+  guests StayGuest[]
+  moves RoomMove[]
+  pricingChanges StayPricingChange[]
+  charges StayCharge[]
+  snapshot StayPriceSnapshot?
+  invoice Invoice?
+  @@unique([id, hotelId])
+  @@index([hotelId, status, checkIn])
+}
+model StayGuest {
+  hotelId String
+  stayId String
+  customerId String
+  primary Boolean @default(false)
+  stay Stay @relation(fields: [stayId, hotelId], references: [id, hotelId], onDelete: Restrict)
+  customer Customer @relation(fields: [customerId, hotelId], references: [id, hotelId], onDelete: Restrict)
+  @@id([stayId, customerId])
+}
+model StayPriceSnapshot {
+  @@unique([stayId, hotelId])
+  id String @id @default(uuid())
+  hotelId String
+  stayId String @unique
+  data Json
+  stay Stay @relation(fields: [stayId, hotelId], references: [id, hotelId], onDelete: Restrict)
+}
+model Invoice {
+  @@unique([stayId, hotelId])
+  id String @id @default(uuid())
+  hotelId String
+  stayId String @unique
+  number String
+  total Int
+  discount Int @default(0)
+  issuedBy String
+  hotelSnapshot Json
+  detail Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  stay Stay @relation(fields: [stayId, hotelId], references: [id, hotelId], onDelete: Restrict)
+  items InvoiceItem[]
+  payments Payment[]
+  @@unique([id, hotelId])
+  @@unique([hotelId, number])
+  @@index([hotelId, createdAt])
+}
+model InvoiceItem {
+  id String @id @default(uuid())
+  hotelId String
+  invoiceId String
+  description String
+  amount Int
+  invoice Invoice @relation(fields: [invoiceId, hotelId], references: [id, hotelId], onDelete: Restrict)
+}
+model Payment {
+  id String @id @default(uuid())
+  hotelId String
+  invoiceId String
+  amount Int
+  method String
+  recordedBy String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  invoice Invoice @relation(fields: [invoiceId, hotelId], references: [id, hotelId], onDelete: Restrict)
+  @@index([hotelId, createdAt])
+}
+model AuditLog {
+  id String @id @default(uuid())
+  hotelId String
+  userId String
+  action String
+  entityId String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@index([hotelId, createdAt])
+}
+model Idempotency {
+  id String @id @default(uuid())
+  hotelId String
+  key String
+  operation String
+  requestHash String
+  response Json
+  @@unique([hotelId, key])
+}
+
+model RoomAvailability {
+  id String @id @default(uuid())
+  hotelId String
+  roomId String
+  startedAt DateTime @default(now()) @db.Timestamptz(3)
+  endedAt DateTime? @db.Timestamptz(3)
+  room Room @relation(fields: [roomId, hotelId], references: [id, hotelId], onDelete: Restrict)
+  @@index([hotelId, startedAt])
+}
+
+model StayCharge {
+  id String @id @default(uuid())
+  hotelId String
+  stayId String
+  description String
+  amount Int
+  createdBy String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  voidedAt DateTime? @db.Timestamptz(3)
+  stay Stay @relation(fields: [stayId, hotelId], references: [id, hotelId], onDelete: Restrict)
+  @@index([hotelId, stayId])
+}
+
+model StayPricingChange {
+  id String @id @default(uuid())
+  hotelId String
+  stayId String
+  startsAt DateTime @db.Timestamptz(3)
+  snapshot Json
+  changedBy String
+  stay Stay @relation(fields: [stayId, hotelId], references: [id, hotelId], onDelete: Restrict)
+  @@unique([stayId, startsAt])
+  @@index([hotelId, stayId])
+}
+
+model RoomMove {
+  id String @id @default(uuid())
+  hotelId String
+  stayId String
+  fromRoomId String
+  toRoomId String
+  startsAt DateTime @db.Timestamptz(3)
+  movedBy String
+  stay Stay @relation(fields: [stayId, hotelId], references: [id, hotelId], onDelete: Restrict)
+  fromRoom Room @relation("MoveFrom", fields: [fromRoomId, hotelId], references: [id, hotelId], onDelete: Restrict)
+  toRoom Room @relation("MoveTo", fields: [toRoomId, hotelId], references: [id, hotelId], onDelete: Restrict)
+  @@index([hotelId, stayId, startsAt])
+}

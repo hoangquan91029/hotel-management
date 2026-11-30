@@ -1,0 +1,19 @@
+node_modules/
+.next/
+.env
+.env.*.local
+.local/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+src/generated/
+backups/
+.env.*
+!.env.example
+tmp/
+*.dump
+*.log
+__pycache__/
+# Screenshots taken against the live database
+docs/screenshots/*production*.png

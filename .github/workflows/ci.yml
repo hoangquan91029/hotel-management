@@ -1,0 +1,47 @@
+name: Verify hotel management
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: hoangyen
+          POSTGRES_PASSWORD: synthetic-ci-password
+          POSTGRES_DB: hoangyen
+        ports: [5432:5432]
+        options: >-
+          --health-cmd="pg_isready -U hoangyen"
+          --health-interval=5s --health-timeout=3s --health-retries=20
+    env:
+      DATABASE_URL: postgresql://hoangyen:synthetic-ci-password@localhost:5432/hoangyen
+      DATA_KEY: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      APP_ORIGIN: http://127.0.0.1:3100
+      COOKIE_SECURE: 'false'
+      DEMO_PASSWORD: Synthetic-CI-Demo-Password
+      PLAYWRIGHT_CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run db:migrate
+      - run: npm run db:seed
+      - run: npm run db:seed
+      - run: npx tsx scripts/prepare-tests.ts
+      - run: npm test
+      - run: npm run learn:build
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-test-evidence
+          path: test-results/

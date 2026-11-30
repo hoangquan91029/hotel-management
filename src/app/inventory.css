@@ -1,0 +1,629 @@
+/* Front desk inventory */
+.inventory-title {
+  height: auto;
+  min-height: 110px;
+  padding-top: 30px;
+  padding-bottom: 16px;
+  background: transparent;
+  border: 0;
+}
+.inventory-title .eyebrow,
+.inventory-title .topbar-right > span {
+  display: none;
+}
+.inventory-title h1 {
+  font-size: clamp(24px, 2.25vw, 34px);
+  line-height: 1.25;
+  letter-spacing: -1px;
+}
+.inventory-title p {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.inventory-title .topbar-right {
+  gap: 8px;
+  flex-direction: row-reverse;
+}
+.inventory-title .topbar-right .button-secondary {
+  background: transparent;
+  border: 0;
+  width: 36px;
+  padding: 0;
+}
+.inventory-title .button-secondary span {
+  display: none;
+}
+.inventory-title + .page-content {
+  padding-top: 12px;
+}
+.sidebar .brand {
+  align-items: center;
+}
+.sidebar .brand > svg {
+  color: white;
+  background: var(--primary-dark);
+  border-radius: 9px;
+  padding: 8px;
+}
+.sidebar nav button {
+  min-height: 43px;
+}
+.sidebar nav .nav-active,
+.sidebar nav .nav-active:hover {
+  color: white;
+  background: var(--primary-dark);
+}
+.inventory-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 24px;
+}
+.inventory-stat {
+  padding: 16px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 2px 4px #30252c04;
+  --ink: #786d74;
+  --wash: #f7f5f6;
+}
+.inventory-stat span {
+  display: block;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+}
+.inventory-stat strong {
+  display: block;
+  font-size: 26px;
+  line-height: 1.25;
+  margin-top: 5px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.inventory-stat.total strong {
+  color: var(--text);
+}
+.inventory-stat i {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--wash);
+  color: var(--ink);
+  flex: none;
+}
+.inventory-stat.occupied {
+  --ink: var(--primary-dark);
+  --wash: #faedf2;
+}
+.inventory-stat.ready {
+  --ink: #137654;
+  --wash: #eafaef;
+}
+.inventory-stat.cleaning {
+  --ink: #a7650c;
+  --wash: #fff7e7;
+}
+.inventory-tools,
+.inventory-options,
+.inventory-shortcuts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.inventory-tools,
+.inventory-options {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.inventory-tools .search-field {
+  max-width: 340px;
+  min-width: 185px;
+}
+.inventory-tools .search-field input {
+  margin: 0;
+  padding: 10px 0;
+  font-size: 13px;
+}
+.inventory-shortcuts {
+  flex-wrap: wrap;
+}
+.inventory-shortcuts button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+.inventory-shortcuts [aria-pressed="true"],
+.inventory-shortcuts [aria-expanded="true"] {
+  background: var(--text);
+  border-color: var(--text);
+  color: white;
+}
+.inventory-shortcuts [aria-pressed="true"] i {
+  outline: 1px solid white;
+}
+.inventory-options {
+  padding: 10px;
+  margin-top: 10px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.inventory-options[hidden] {
+  display: none;
+}
+.inventory-options .board-selects {
+  order: 0;
+  width: auto;
+  margin: 0;
+}
+.room-grid .room-card {
+  border-radius: 16px;
+  padding: 17px;
+  min-height: 208px;
+  border-color: #eae5e8;
+}
+.room-grid .room-card:is(.OCCUPIED, .GRACE, .OVERDUE) {
+  background: color-mix(in srgb, var(--primary) 6%, white);
+  border-color: color-mix(in srgb, var(--primary) 24%, white);
+}
+.room-card-tag,
+.room-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.room-card-tag {
+  color: var(--muted);
+  margin-bottom: 9px;
+}
+.room-card-tag span {
+  background: #f7f5f6;
+  padding: 3px 8px;
+  border-radius: 15px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.room-card:is(.OCCUPIED, .GRACE, .OVERDUE) .room-card-tag span {
+  background: white;
+}
+.room-grid .room-card-head {
+  margin-bottom: 6px;
+}
+.room-grid .room-card-head strong {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.room-card .status-pill {
+  background: transparent;
+  font-size: 10px;
+  padding: 0;
+}
+.room-card .status-pill .dot {
+  width: 8px;
+  height: 8px;
+}
+.room-card .room-empty {
+  margin: 8px 0 0;
+}
+.room-card .room-facilities {
+  margin: 4px 0 10px;
+}
+.room-grid .room-action {
+  width: 100%;
+  justify-content: center;
+  border: 1px dashed #dfd4d9;
+  padding: 9px 6px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+.room-grid .CLEANING .room-action,
+.room-grid .MAINTENANCE .room-action {
+  border: 0;
+  background: #fff4dc;
+  color: #925b12;
+  justify-content: flex-start;
+}
+.room-grid .MAINTENANCE .room-action {
+  background: #f2f0f3;
+  color: #685e6b;
+}
+.room-grid .MAINTENANCE .room-card-head strong {
+  color: #827c84;
+}
+.initial-avatar {
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-style: normal;
+  width: 25px;
+  height: 25px;
+  flex: none;
+  background: var(--accent);
+  color: var(--primary-dark);
+  border: 1px solid white;
+  border-radius: 50%;
+}
+.room-grid .room-card:hover {
+  border-color: var(--secondary);
+}
+.room-list .room-card-tag {
+  margin: 0;
+}
+@media (max-width: 950px) {
+  .inventory-stats {
+    gap: 9px;
+  }
+  .inventory-stat {
+    padding: 12px;
+  }
+  .inventory-stat i {
+    width: 27px;
+    height: 27px;
+  }
+  .inventory-stat span {
+    font-size: 10px;
+  }
+  .inventory-tools .search-field {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+@media (max-width: 700px) {
+  .inventory-title {
+    min-height: 90px;
+    padding: 16px 12px;
+    flex-wrap: nowrap;
+  }
+  .inventory-title p {
+    font-size: 11px;
+    max-width: 205px;
+  }
+  .inventory-title .topbar-right .button-secondary {
+    display: none;
+  }
+  .inventory-title .button-primary {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .inventory-title .mobile-menu {
+    padding: 5px;
+  }
+  .inventory-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 14px;
+  }
+  .inventory-stat strong {
+    font-size: 22px;
+  }
+  .inventory-tools .search-field {
+    flex: 1 1 100%;
+  }
+  .inventory-shortcuts {
+    gap: 4px;
+  }
+  .inventory-shortcuts button {
+    padding: 7px;
+    font-size: 10px;
+    min-height: 34px;
+    gap: 4px;
+  }
+  .room-grid .room-card {
+    padding: 11px;
+    min-height: 180px;
+    border-radius: 12px;
+  }
+  .room-grid .room-card-head strong {
+    font-size: 24px;
+  }
+  .room-card-head {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .room-grid .room-times {
+    margin: 6px 0;
+  }
+  .inventory-options .board-selects {
+    width: 100%;
+  }
+  .inventory-stat i svg {
+    width: 16px;
+  }
+}
+@media (max-width: 700px) {
+  .inventory-tools {
+    position: relative;
+  }
+  .inventory-tools .search-field {
+    margin-right: 45px;
+  }
+  .inventory-shortcuts button[aria-expanded] {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 38px;
+    min-height: 40px;
+  }
+}
+.operational-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.operations-calendar .section-heading {
+  margin-bottom: 12px;
+}
+.operations-calendar h3 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.calendar-navigation {
+  display: flex;
+  gap: 4px;
+}
+.calendar-navigation button {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 9px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+}
+.calendar-floor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.calendar-floor select {
+  width: 160px;
+  margin: 0;
+}
+.calendar-scroll {
+  overflow: auto;
+  max-height: 620px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.calendar-grid {
+  min-width: 850px;
+}
+.calendar-head,
+.calendar-row {
+  display: grid;
+  grid-template-columns: 105px 1fr;
+}
+.calendar-head {
+  background: #faf7f8;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  border-bottom: 1px solid var(--line);
+}
+.calendar-head > span {
+  padding: 14px;
+  font-size: 12px;
+}
+.calendar-head > div {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.calendar-head > div > span {
+  text-align: center;
+  padding: 7px;
+  border-left: 1px solid var(--line);
+  font-size: 12px;
+}
+.calendar-head small {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+}
+.calendar-head .today {
+  background: var(--accent);
+  color: var(--primary-dark);
+}
+.calendar-row {
+  border-bottom: 1px solid #eee7eb;
+}
+.calendar-room {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: white;
+  border: 0;
+  border-right: 1px solid var(--line);
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+.calendar-room small {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+}
+.calendar-track {
+  position: relative;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(100% / 7 - 1px),
+    #eee7eb calc(100% / 7 - 1px),
+    #eee7eb calc(100% / 7)
+  );
+}
+.calendar-stay {
+  position: absolute;
+  background: #efeaed;
+  border: 1px solid #dfd6db;
+  border-radius: 5px;
+  height: 38px;
+  padding: 3px 7px;
+  min-width: 5px;
+  overflow: hidden;
+  font-size: 10px;
+}
+.calendar-stay.active {
+  background: var(--accent);
+  color: var(--primary-dark);
+  border-color: var(--secondary);
+}
+.calendar-stay.expected {
+  border-style: dashed;
+}
+.calendar-stay strong {
+  white-space: nowrap;
+  display: block;
+  font-weight: 500;
+}
+.calendar-stay small {
+  font-size: 9px;
+  white-space: nowrap;
+}
+.calendar-blank {
+  font-size: 10px;
+  color: #a0969d;
+  position: absolute;
+  top: 22px;
+  left: 12px;
+}
+.calendar-grid.day-view {
+  min-width: 1713px;
+}
+.day-view .calendar-head > div {
+  grid-template-columns: repeat(24, 1fr);
+}
+.day-view .calendar-track {
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(100% / 24 - 1px),
+    #eee7eb calc(100% / 24 - 1px),
+    #eee7eb calc(100% / 24)
+  );
+}
+.calendar-head > span {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: #faf7f8;
+}
+.calendar-navigation button.active {
+  background: var(--accent);
+  color: var(--primary-dark);
+}
+.calendar-stay strong {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.calendar-stay {
+  text-align: left;
+}
+.calendar-selection {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+  background: #faf7f8;
+}
+.calendar-selection p {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.calendar-selection button {
+  background: none;
+  border: 0;
+  font-size: 20px;
+}
+.checkin-actions {
+  position: sticky;
+  bottom: -26px;
+  background: white;
+  margin: 14px 0 -10px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  z-index: 3;
+}
+@media (max-width: 700px) {
+  .checkin-actions {
+    bottom: -20px;
+  }
+  .checkin-actions .button {
+    width: 100%;
+  }
+}
+.checkin-actions {
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.checkin-total {
+  flex: 1;
+  min-width: 0;
+}
+.checkin-total span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+.checkin-total strong {
+  display: block;
+  font-size: 22px;
+  color: var(--primary-dark);
+}
+.checkin-price-details dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  font-size: 12px;
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid #e8d6df;
+}
+.checkin-price-details dd {
+  margin: 0;
+  text-align: right;
+}
+@media (max-width: 700px) {
+  .checkin-actions .button {
+    width: auto;
+    padding: 10px;
+    font-size: 11px;
+  }
+  .checkin-total strong {
+    font-size: 20px;
+  }
+}
+
+.checkin-total small {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 3px;
+}
